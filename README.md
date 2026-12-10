@@ -49,7 +49,7 @@ Twenty art files in `ponies/` are original to this fork and drawn by
 
 * twelve ponies with randomised coats, manes, tails, kinds and markings:
   `bramble`, `tansy`, `pebble`, `nimbus`, `sorrel`, `juniper`, `thistle`,
-  `quillon`, `marlow`, `saffron`, `dapplewick`, `oskar`
+  `quillon`, `marlow`, `larkin`, `dapplewick`, `oskar`
 * four foxes, standing and sitting: `redfox`, `arcticfox`, `silverfox`,
   `fennecfox`, plus `redfoxsitting` and so on
 

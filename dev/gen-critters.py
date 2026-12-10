@@ -149,7 +149,7 @@ def to_pony(pixels, meta, indent=4, link_rows=3):
 # ------------------------------------------------------------------ pony --
 
 PONY_NAMES = ["bramble", "tansy", "pebble", "nimbus", "sorrel", "juniper",
-              "thistle", "quillon", "marlow", "saffron", "dapplewick", "oskar"]
+              "thistle", "quillon", "marlow", "larkin", "dapplewick", "oskar"]
 
 COAT_WORDS = [(0.00, "red"), (0.07, "chestnut"), (0.12, "gold"), (0.20, "olive"), (0.36, "green"),
               (0.50, "teal"), (0.60, "blue"), (0.74, "violet"), (0.86, "plum"), (0.95, "rose")]
@@ -362,5 +362,9 @@ if __name__ == "__main__":
         preview(critters, sys.argv[sys.argv.index("--preview") + 1])
     if "--dry-run" not in sys.argv:
         for name, (pixels, info) in critters.items():
-            (ROOT / "ponies" / f"{name}.pony").write_text(to_pony(pixels, info), encoding="utf-8")
+            path = ROOT / "ponies" / f"{name}.pony"
+            # Never replace a pony that this script did not draw.
+            if path.exists() and info["SOURCE"] not in path.read_text(encoding="utf-8", errors="replace"):
+                sys.exit(f"{path} already exists and is not generated; pick another name")
+            path.write_text(to_pony(pixels, info), encoding="utf-8")
         print(f"wrote {len(critters)} files to {ROOT / 'ponies'}")
