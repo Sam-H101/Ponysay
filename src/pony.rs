@@ -39,9 +39,11 @@ struct Overlay {
 
 impl Pony {
     pub fn parse(text: &str) -> Pony {
+        // Checkouts with autocrlf (the Windows default) give CRLF files.
+        let text = &text.replace("\r\n", "\n");
         let mut meta = Vec::new();
         let mut comment = Vec::new();
-        let mut body = text;
+        let mut body = text.as_str();
         if let Some(rest) = text.strip_prefix("$$$\n") {
             let (info, after) = if let Some(after) = rest.strip_prefix("$$$\n") {
                 ("", after)

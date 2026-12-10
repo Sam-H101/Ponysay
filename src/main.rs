@@ -179,7 +179,8 @@ fn run() -> Result<(), String> {
     let mut argv = env::args();
     let invoked_as = argv.next().unwrap_or_default();
     let mut args = parse_args(argv)?;
-    if Path::new(&invoked_as).file_name().is_some_and(|n| n == "ponythink") {
+    // file_stem, so that ponythink.exe counts too.
+    if Path::new(&invoked_as).file_stem().is_some_and(|n| n.eq_ignore_ascii_case("ponythink")) {
         args.think = true;
     }
 
@@ -204,7 +205,9 @@ fn run() -> Result<(), String> {
         return print_columns(&mut out, &names).map_err(io_err);
     }
 
+    let ansi_ok = term::prepare();
     let color = match args.color.as_deref() {
+        None | Some("auto") if !ansi_ok => ColorMode::None,
         None | Some("auto") => term::auto_color(),
         Some("256" | "always") => ColorMode::Indexed,
         Some("truecolor" | "24bit") => ColorMode::TrueColor,

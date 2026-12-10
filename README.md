@@ -34,6 +34,16 @@ for Linux and macOS (x86_64 and aarch64) holding `bin/` and `share/ponysay/`.
 Unpack it anywhere and run `bin/ponysay`, or copy both directories into
 `~/.local` or `/usr/local`.
 
+For Windows (x86_64 and ARM64) there is a zip holding `ponysay.exe`,
+`ponythink.exe` and the pony data side by side. Unpack it anywhere and add
+that folder to your `PATH`. Colour needs Windows 10 or newer; Windows
+Terminal gets 24-bit colour. On Windows the data is also looked for in
+`%LOCALAPPDATA%\ponysay` and `%APPDATA%\ponysay`.
+
+Building from a Windows checkout works too: alternative pony names are
+symlinks in the repository, and when git checks them out as small text
+files (`core.symlinks=false`, the Windows default) ponysay follows them.
+
 ### Docker
 
 ```sh
