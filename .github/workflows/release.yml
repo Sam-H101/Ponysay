@@ -1,0 +1,99 @@
+name: Release
+
+# Pushing a tag such as v4.0.0 builds the binaries and publishes a GitHub
+# release with one self-contained tarball per platform.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+          # Cross-compiled on Apple silicon, so the result is not run there.
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            cross: true
+          - target: aarch64-apple-darwin
+            os: macos-latest
+    env:
+      TARGET: ${{ matrix.target }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches Cargo.toml
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match Cargo.toml version $version"
+            exit 1
+          fi
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add "$TARGET"
+
+      - name: Test
+        run: cargo test --release --locked
+
+      - name: Build
+        run: cargo build --release --locked --target "$TARGET"
+
+      - name: Package
+        run: |
+          name="ponysay-$TAG-$TARGET"
+          mkdir -p "dist/$name/bin" "dist/$name/share/ponysay"
+          cp "target/$TARGET/release/ponysay" "dist/$name/bin/ponysay"
+          ln -s ponysay "dist/$name/bin/ponythink"
+          cp -a ponies extraponies balloons ponyquotes "dist/$name/share/ponysay/"
+          cp README.md COPYING LICENSE CREDITS "dist/$name/"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+
+      - name: Smoke test the package
+        if: ${{ !matrix.cross }}
+        run: |
+          "dist/ponysay-$TAG-$TARGET/bin/ponysay" -f applejack --color never "packaged"
+          "dist/ponysay-$TAG-$TARGET/bin/ponythink" -f applejack --color never "packaged"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ponysay-${{ matrix.target }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum *.tar.gz > SHA256SUMS
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --title "ponysay $TAG" --generate-notes --verify-tag

@@ -27,6 +27,30 @@ The binary looks for its data in `$PONYSAY_DATA`, next to itself
 `$XDG_DATA_HOME/ponysay`, then each `$XDG_DATA_DIRS` entry. Running
 `cargo run -- hello` from a checkout works without installing anything.
 
+### Prebuilt binaries
+
+Each [release](https://github.com/Sam-H101/Ponysay/releases) has a tarball
+for Linux and macOS (x86_64 and aarch64) holding `bin/` and `share/ponysay/`.
+Unpack it anywhere and run `bin/ponysay`, or copy both directories into
+`~/.local` or `/usr/local`.
+
+### Docker
+
+```sh
+docker run --rm ghcr.io/sam-h101/ponysay -f applejack "Howdy, partner"
+fortune | docker run --rm -i ghcr.io/sam-h101/ponysay
+docker run --rm --entrypoint ponythink ghcr.io/sam-h101/ponysay "muffins…"
+```
+
+Add `-t` to wrap at your terminal's width. Build it locally with
+`docker build -t ponysay .`.
+
+### Releasing
+
+Pushing a tag `vX.Y.Z` that matches the version in `Cargo.toml` publishes
+the release tarballs and the `X.Y.Z` and `latest` image tags. Pushes to
+`master` publish the image as `edge`.
+
 ## Usage
 
 | Option | Meaning |
