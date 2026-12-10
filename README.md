@@ -42,6 +42,24 @@ The binary looks for its data in `$PONYSAY_DATA`, next to itself
 | `-l, --list` / `-B, --list-balloons` | List ponies / balloon styles |
 | `--color <auto\|256\|truecolor\|never>` | Colour encoding; `auto` honours `NO_COLOR` and `COLORTERM` |
 
+## Original ponies and foxes
+
+Twenty art files in `ponies/` are original to this fork and drawn by
+`dev/gen-critters.py` (Python 3, seeded, so re-running reproduces them):
+
+* twelve ponies with randomised coats, manes, tails, kinds and markings:
+  `bramble`, `tansy`, `pebble`, `nimbus`, `sorrel`, `juniper`, `thistle`,
+  `quillon`, `marlow`, `saffron`, `dapplewick`, `oskar`
+* four foxes, standing and sitting: `redfox`, `arcticfox`, `silverfox`,
+  `fennecfox`, plus `redfoxsitting` and so on
+
+```
+$ ponysay -f redfox "What does the fox say?"
+```
+
+They are in the normal random pool. Change `SEED` or `PONY_NAMES` in the
+script to roll a different herd.
+
 ## What changed from the Python version
 
 * The `.pony`, `.say`/`.think` and quote file formats are unchanged, so
