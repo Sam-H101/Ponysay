@@ -1,0 +1,9 @@
+# Only what the Dockerfile copies is sent to the builder.
+*
+!Cargo.toml
+!Cargo.lock
+!src
+!balloons
+!ponyquotes
+!ponies
+!extraponies

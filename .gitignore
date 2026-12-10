@@ -8,6 +8,7 @@ _/
 
 .*
 !.git*
+!.dockerignore
 
 
 ## Backup files
@@ -67,3 +68,8 @@ _/
 __pycache__/
 *.pyc
 
+
+
+## Rust build output
+
+/target/

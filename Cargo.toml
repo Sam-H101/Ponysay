@@ -1,0 +1,17 @@
+[package]
+name = "ponysay"
+version = "4.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "cowsay reimplemented for ponies, rewritten in Rust"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/erkin/ponysay"
+readme = "README.md"
+exclude = ["ttyponies", "extrattyponies", "ponysay.pdf", "manuals", "dev", "extras"]
+
+[dependencies]
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1

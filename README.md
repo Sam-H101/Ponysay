@@ -1,156 +1,119 @@
-`ponysay` — cowsay reimplemention for ponies.
+# ponysay
 
-![Derp](http://i.imgur.com/xOJbE.png)
-
-Today your terminal, tomorrow the world!
-
-
-Dependencies
-------------
-
-### Runtime dependencies
-
-`coreutils`: `stty` in coreutils used to determine size of the terminal.
-
-`python>=3`: `ponysay` is written in Python 3.
-
-`texinfo`: for generating documentation during the installation.
-
-### Package building dependencies
-
-`gzip`: Used for compressing manuals (suppressable with `./configure --without-info-compression --without-man-compression`).
-
-`texinfo`: Used for building the info manual (suppressable with `./configure --without-info`).
-
-`python>=3`: The installation process is written in Python 3.
-
-Run `./dependency-test.sh` if things are not working for you.
-
-
-
-Installation on GNU/Linux (or other Unix implementations)
----------------------------------------------------------
-
-[Download](https://github.com/erkin/ponysay/releases) or clone the project.
-In the terminal, `cd` into the ponysay directory and `./setup.py --freedom=partial install` or `python3 setup.py --freedom=partial install`.
-Superuser permissions might be required in order to run `./setup.py --freedom=partial install` without `--private`, on most systems this
-can be achieved by running `sudo ./setup.py --freedom=partial install`.
-If installing only the completely free ponies is desired, `--freedom=strict` should be used instead of `--freedom=partial`.
-For additional information, an extensive [manual in PDF](https://github.com/erkin/ponysay/blob/master/ponysay.pdf?raw=true) is provided.
-
-In order to use ponysay, run:
-
-    ponysay "I am just the cutest pony!"
-
-Or if you have a specific pony in your mind:
-
-    ponysay -f pinkie "Partay!~"
-
-Consult `info ponysay`, `man 6 ponysay` or `ponysay -h` for additional information.
-Spanish and Turkish manuals are also available: `man -L es 6 ponysay` and `man -L tr 6 ponysay` respectively.
-
-#### Arch Linux
-The package is in the official repositories as `community/ponysay`. A Git version is also present, named `ponysay-git` in AUR thanks to an upstream.
-
-#### Chakra
-A git version of the package is available as `ponysay-git` in CCR, alongside a stable package called `ponysay` thanks to an upstream.
-
-#### x86_64 (64bit) Linux
-The package can be installed via [Homebrew on Linux (Linuxbrew)](https://docs.brew.sh/Homebrew-on-Linux).
-Linuxbrew formula is [available](https://formulae.brew.sh/formula-linux/ponysay).
-
-#### Docker
-Running ponysay on [Docker](https://hub.docker.com/r/mpepping/ponysay/) thanks to 'mpepping' is a easy as:
+`cowsay` reimplemented for ponies — now a single Rust binary with no
+dependencies beyond the standard library.
 
 ```
-docker run -ti --rm mpepping/ponysay --help
-docker run -ti --rm mpepping/ponysay -q
-docker run -ti --rm mpepping/ponysay "foo"
+$ ponysay -f applejack "Howdy, partner"
+$ fortune | ponysay
+$ ponysay -q            # a random pony says one of its own quotes
+$ ponythink -f derpy "muffins…"
 ```
 
-#### Gentoo Linux
-The package is in the official Gentoo repository as [games-misc/ponysay](https://packages.gentoo.org/packages/games-misc/ponysay).
+## Build and install
 
-#### Mac OS X (OSX) (macOS)
-A `ponysay` [Homebrew](https://formulae.brew.sh/formula/ponysay) formula is available.
+Requires Rust 1.85 or newer.
 
-#### Microsoft™ Windows®
-[¯\\\_(ツ)\_/¯](http://fc05.deviantart.net/fs71/i/2011/266/d/e/shrugpony_firefly_by_imaplode-d4aqtvx.png)
-
-You could either run ponysay on:
-
-* Cygwin
-* [Windows Subsystem for Linux](https://msdn.microsoft.com/en-us/commandline/wsl/about) (more compatible)
-
-  Make sure you install the latest Windows updates to [enable true colour console support](https://blogs.msdn.microsoft.com/commandline/2016/09/22/24-bit-color-in-the-windows-console/), then follow the install instructions for Ubuntu in a bash console.
-
-#### OpenSuSe 13.2 or OpenSuSe Factory
-The package is available in OpenSuSe 13.2 and Factory since 6th april 2014, if you want the individual rpm look [here](http://www.rpmfind.net/linux/rpm2html/search.php?query=ponysay).
-
-#### Ubuntu
-There is a PPA available thanks to 'vincent-c', specifically for ponysay, containing packages for all currently supported Ubuntu releases [here](https://launchpad.net/~vincent-c/+archive/ponysay).
-
-### Print a pony fortune upon terminal startup
-
-This requires the `fortune` utility to be installed. It can install be from the distribution's repositories (might be named `fortune-mod`).
-Alternatively, one can just fetch the source code from [here](http://ftp.ibiblio.org/pub/linux/games/amusements/fortune/).
-
-You can try [this](http://www.reddit.com/r/mylittlelinux/comments/srixi/using_ponysay_with_a_ponified_fortune_warning/) script or
-[ponypipe](https://github.com/maandree/ponypipe) to ponify fortunes.
-
-Edit your `~/.bashrc` and add this to the end of the file
-
-    fortune | ponysay
-
-Afterwards, every time you open a terminal a pony should give you a fortune.
-
-### Pony quotes
-
-Running `ponysay -q` will print a random pony saying one of its quotes from My Little Pony: Friendship is Magic. The pony can be specified: `ponysay -q pinkie`.
-Just as with `-f`, `-q` can be used multiple times to specify a set of ponies from which a single one will be selected randomly.
-
-When running `ponysay -l` or `ponysay -L` the ponies with quotes will be printed in bold or bright (depending on the used terminal).
-
-### Ponies in TTY (Unix VT)
-
-If you have a custom colour palette edit your `~/.bashrc` and add
-
-```
-if [ "$TERM" = "linux" ]; then
-    function ponysay
-    {
-        exec ponysay "$@"
-        #RESET PALETTE HERE
-    }
-fi
+```sh
+cargo build --release
+install -Dm755 target/release/ponysay ~/.local/bin/ponysay
+ln -sf ponysay ~/.local/bin/ponythink
+mkdir -p ~/.local/share/ponysay
+cp -a ponies extraponies balloons ponyquotes ~/.local/share/ponysay/
 ```
 
-Read the PDF or info manual for more information.
+The binary looks for its data in `$PONYSAY_DATA`, next to itself
+(`../share/ponysay`, or the source tree when run from `target/`),
+`$XDG_DATA_HOME/ponysay`, then each `$XDG_DATA_DIRS` entry. Running
+`cargo run -- hello` from a checkout works without installing anything.
 
-FAQ
----
+### Prebuilt binaries
 
-__Q:__ The output looks like a mess in _(TTY/PuTTY/other)_!
+Each [release](https://github.com/Sam-H101/Ponysay/releases) has a tarball
+for Linux and macOS (x86_64 and aarch64) holding `bin/` and `share/ponysay/`.
+Unpack it anywhere and run `bin/ponysay`, or copy both directories into
+`~/.local` or `/usr/local`.
 
-__A:__ Unfortunately we cannot make it perfect, see [issue 1](//github.com/erkin/ponysay/issues/1). But we have done a lot, read more about how to get the best of the current state of the art has to offer in the [manual](//github.com/erkin/ponysay/blob/master/ponysay.pdf?raw=true).
+For Windows (x86_64 and ARM64) there is a zip holding `ponysay.exe`,
+`ponythink.exe` and the pony data side by side. Unpack it anywhere and add
+that folder to your `PATH`. Colour needs Windows 10 or newer; Windows
+Terminal gets 24-bit colour. On Windows the data is also looked for in
+`%LOCALAPPDATA%\ponysay` and `%APPDATA%\ponysay`.
 
-__Q:__ The output looks like a mess in _(xfce4-terminal/mate-terminal/xterm/[...])_ with _(this)_ font!
+Building from a Windows checkout works too: alternative pony names are
+symlinks in the repository, and when git checks them out as small text
+files (`core.symlinks=false`, the Windows default) ponysay follows them.
 
-__A:__ We use blocks for printing the ponies, if the blocks are misaligned, or if you do not use a truly monospaced font with aligned blocks try another monospaced font, such as 'Fixed [...]' or 'Liberation Mono.'
+### Docker
 
-__Q:__ You are missing _(my-favourite-pony)_!
+```sh
+docker run --rm ghcr.io/sam-h101/ponysay -f applejack "Howdy, partner"
+fortune | docker run --rm -i ghcr.io/sam-h101/ponysay
+docker run --rm --entrypoint ponythink ghcr.io/sam-h101/ponysay "muffins…"
+```
 
-__A:__ [Ask](//github.com/erkin/ponysay/issues) and we'll add!
+Add `-t` to wrap at your terminal's width. Build it locally with
+`docker build -t ponysay .`.
 
-__Q:__ Which programs do you use to generate the pony files?
+### Releasing
 
-__A:__ The pony files are in fact mostly a bunch of selected [browser ponies](//panzi.github.io/Browser-Ponies/), converted using [util-say](//github.com/maandree/util-say),
-Other are taken from desktop ponies, and the others are created specifically for ponysay.
+Pushing a tag `vX.Y.Z` that matches the version in `Cargo.toml` publishes
+the release tarballs and the `X.Y.Z` and `latest` image tags. Pushes to
+`master` publish the image as `edge`.
 
-__Q:__ This project look like abandoned...
+## Usage
 
-__A:__ Well, most dev and contributors has moved to more time consuming tasks so our time has been reduced, but we accept most
-PR for bugfixs and ponies (correctly built) and we're still looking for bug fixes and ponies, so stay tuned for the next
-release or pushes on the repository.
+| Option | Meaning |
+| --- | --- |
+| `-f, --pony <NAME\|FILE>` | Pony to use; repeat to pick one of several at random |
+| `-q, --quote` | The pony says one of its own quotes |
+| `-b, --balloon <STYLE>` | Balloon style: `rounded` (default), `ascii`, or a file in `balloons/` |
+| `-t, --think` | Thought bubble (also what `ponythink` does) |
+| `-W, --wrap <COLS\|none>` | Wrap column; defaults to the terminal width |
+| `-o, --pony-only` | Just the pony |
+| `-x, --extras` | Include `extraponies/` in random selection and `--list` |
+| `-i, --info` | Show the pony's metadata |
+| `-l, --list` / `-B, --list-balloons` | List ponies / balloon styles |
+| `--color <auto\|256\|truecolor\|never>` | Colour encoding; `auto` honours `NO_COLOR` and `COLORTERM` |
 
-The [PDF manual](//github.com/erkin/ponysay/blob/master/ponysay.pdf?raw=true) should answer most of your questions.
+## Original ponies and foxes
+
+Twenty art files in `ponies/` are original to this fork and drawn by
+`dev/gen-critters.py` (Python 3, seeded, so re-running reproduces them):
+
+* twelve ponies with randomised coats, manes, tails, kinds and markings:
+  `bramble`, `tansy`, `pebble`, `nimbus`, `sorrel`, `juniper`, `thistle`,
+  `quillon`, `marlow`, `larkin`, `dapplewick`, `oskar`
+* four foxes, standing and sitting: `redfox`, `arcticfox`, `silverfox`,
+  `fennecfox`, plus `redfoxsitting` and so on
+
+```
+$ ponysay -f redfox "What does the fox say?"
+```
+
+They are in the normal random pool. Change `SEED` or `PONY_NAMES` in the
+script to roll a different herd.
+
+## What changed from the Python version
+
+* The `.pony`, `.say`/`.think` and quote file formats are unchanged, so
+  existing pony collections keep working. With `-b ascii` the layout follows
+  the Python version (minus its screen clear and height truncation).
+* New default balloon drawn with rounded box characters; 24-bit colour output
+  on terminals that advertise it; `NO_COLOR` support; "did you mean" on a
+  misspelt pony name.
+* Not carried over: Linux-VT rendering (`ttyponies/`, KMS), `ponysayrc`,
+  UCS pony names, the `ponysay-tool` utility, the old shell completions and
+  the `++`-style options (`-x` replaces them). The Texinfo manual under
+  `manuals/` still describes the Python version.
+
+## Tests
+
+```sh
+cargo test    # unit tests plus an end-to-end run over every pony and balloon
+```
+
+## Licence
+
+Code is GPL-3.0-or-later, as before (see `COPYING`). Pony art and quotes keep
+their original terms; see `CREDITS` and each pony file's metadata.
